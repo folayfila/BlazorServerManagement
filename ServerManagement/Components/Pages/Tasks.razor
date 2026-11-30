@@ -1,0 +1,100 @@
+﻿@page "/tasks"
+
+@rendermode InteractiveServer
+
+<h3>To Do List:</h3>
+
+@******************  Add Task  ********************@
+<button class="btn btn-primary" @onclick="AddTask">Add Task</button>
+<br />
+<br />
+
+@******************  Tasks  ********************@
+@if (tasks != null)
+{
+	<ul class="list-group">
+		<Virtualize Items="this.tasks" Context="task">
+			<li class="list-group-item d-flex align-items-center gap-2 @GetBorderBasedOnState(task.state)">
+
+				<input type="text"
+					   class="form-control @(task.state == ETaskState.Done ? "text-decoration-line-through" : "")"
+					   @bind="task.name"
+					   @bind:event="oninput"
+					   disabled="@(task.state == ETaskState.Done)" />
+
+				<select class="form-select w-auto"
+						@bind="task.state"
+						@bind:after="() => OnTaskStateChanged(task)">
+					@foreach (ETaskState state in Enum.GetValues<ETaskState>())
+					{
+						<option value="@state">@state</option>
+					}
+				</select>
+
+				@if (task.state == ETaskState.Done)
+				{
+					<span class="text-muted text-nowrap">
+						@task.completedAt?.ToString("g")
+					</span>
+				}
+			</li>
+			<br />
+		</Virtualize>
+	</ul>
+}
+
+@code {
+	private List<TaskItem> tasks { get; set; } = new();
+
+	/// /////////////////////////////////////////////////////
+
+	private void SortTasks()
+	{
+		tasks = tasks.OrderBy(t => t.state).ToList();
+	}
+
+	public void AddTask()
+	{
+		int num = tasks.Count + 1;
+
+		TaskItem task = new TaskItem();
+		task.name = $"Task {num}";
+		task.state = ETaskState.Open;
+
+		tasks.Add(task);
+		SortTasks();
+	}
+
+	private void OnTaskStateChanged(TaskItem task)
+	{
+		if(task.state == ETaskState.Done)
+		{
+			task.completedAt = DateTime.Now;
+		}
+		SortTasks();
+	}
+
+	////////////// Styling Helpers ///////////////////
+	private string GetBorderBasedOnState(ETaskState state)
+	{
+		string border = "";
+
+		switch (state)
+		{
+			case ETaskState.InProgress:
+				{
+					border = "border-primary";
+				} break;
+
+			case ETaskState.Done:
+				{
+					border = "border-success";
+				} break;
+
+			default:
+				break;
+		}
+
+		return border;
+	}
+}
