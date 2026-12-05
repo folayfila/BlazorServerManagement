@@ -1,5 +1,41 @@
-﻿<p>Server @server.Id : @server.Name</p>
+﻿@inject IServersEFCoreRepository ServersEFCoreRepository
+
+@if (cityName != null && servers != null)
+{
+	<ul>
+		<Virtualize Items="this.servers" Context="server">
+			<li @key="server.Id">
+				@server.Name is in @server.City and is
+				<span style="color:@(server.IsOnline ? "green" : "red")">
+					@(server.IsOnline ? "online" : "offline")
+				</span>
+				&nbsp;
+				<a href="/servers/@server.Id" class="btn btn-link">Edit</a>
+				&nbsp;
+			</li>
+		</Virtualize>
+	</ul>
+}
+
 
 @code {
-	Server server = new Server(); 
+	[Parameter]
+	public string? cityName { get; set; }
+
+	private List<Server>? servers;
+
+
+	///////////////////////////////////////////
+	///////////// functions////////////////////
+
+	protected override void OnParametersSet()
+	{
+		servers = ServersEFCoreRepository.GetServerByCity(cityName ?? "");
+	}
+
+	private void SelectCity(string city)
+	{
+		cityName = city;
+		servers = ServersEFCoreRepository.GetServerByCity(cityName);
+	}
 }

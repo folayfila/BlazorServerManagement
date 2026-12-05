@@ -1,5 +1,6 @@
 ﻿@page "/servers/add"
 
+@inject IServersEFCoreRepository ServersEFCoreRepository
 @inject NavigationManager NavigationManager
 
 <h3>Add Server</h3>
@@ -63,7 +64,7 @@
 	{
 		if (server != null)
 		{
-			ServersRepository.AddServer(server);
+			ServersEFCoreRepository.AddServer(server);
 		}
 		NavigationManager.NavigateTo("/Servers");
 	}

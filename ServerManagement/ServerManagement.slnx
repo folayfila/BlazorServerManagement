@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="../WebAssemblyDemo/WebAssemblyDemo.Client/WebAssemblyDemo.Client.csproj" Id="39c9e28e-c315-4e2f-8997-405980c70f10" />
+  <Project Path="../WebAssemblyDemo/WebAssemblyDemo/WebAssemblyDemo.csproj" Id="a0c5b47f-965f-45f0-95b3-49987705bbc4" />
   <Project Path="ServerManagement.csproj" />
 </Solution>

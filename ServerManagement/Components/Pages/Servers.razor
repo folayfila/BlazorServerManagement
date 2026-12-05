@@ -1,5 +1,6 @@
 ﻿@page "/servers"
 
+@inject IServersEFCoreRepository ServersEFCoreRepository
 @rendermode InteractiveServer
 
 <h3>Servers</h3>
@@ -34,23 +35,7 @@
 </div>
 
 @**********************  Servers Display  **********************@
-@if (selectedCity != null && servers != null)
-{
-	<ul>
-		<Virtualize Items="this.servers" Context="server">
-			<li @key="server.Id">
-				@server.Name is in @server.City and is 
-				<span style="color:@(server.IsOnline ? "green" : "red")">
-					@(server.IsOnline ? "online" : "offline")
-				</span>
-				&nbsp;
-				<a href="/servers/@server.Id" class="btn btn-link">Edit</a>
-				&nbsp;
-			</li>
-		</Virtualize>
-	</ul>
-}
-
+<ServerComponent @rendermode="InteractiveServer" CityName=@selectedCity></ServerComponent>
 <br />
 <a href="/servers/add" class="btn btn-primary">Add Server</a>
 
@@ -58,10 +43,7 @@
 
 	///////////// Properties ////////////////////
 
-	[SupplyParameterFromForm(Name = "city", FormName = "cityForm")]
 	private string? selectedCity { get; set; }
-
-	private List<Server>? servers;
 
 	private string serverFilter = "";
 
@@ -71,12 +53,11 @@
 	private void SelectCity(string city)
 	{
 		selectedCity = city;
-		servers = ServersRepository.GetServersByCity(selectedCity);
 	}
 
 	private void OnServerFilterConfirmed()
 	{
-		servers = ServersRepository.SearchServers(serverFilter);
-		selectedCity = "";
+		//selectedCity = "";
+		ServersEFCoreRepository.SearchServers(serverFilter);
 	}
 }

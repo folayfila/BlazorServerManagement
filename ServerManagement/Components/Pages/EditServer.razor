@@ -1,5 +1,6 @@
 ﻿@page "/servers/{id:int}"
 
+@inject IServersEFCoreRepository ServersEFCoreRepository
 @inject NavigationManager NavigationManager
 
 <h3>EditServer</h3>
@@ -61,14 +62,14 @@
 
 	protected override void OnParametersSet()
 	{
-		server ??= ServersRepository.GetServerById(id);
+		server ??= ServersEFCoreRepository.GetServerById(id);
 	}
 
 	private void Submit()
 	{
 		if(server != null)
 		{
-			ServersRepository.UpdateServer(server.Id, server);
+			ServersEFCoreRepository.UpdateServer(server.Id, server);
 		}
 		NavigationManager.NavigateTo("/Servers");
 	}
